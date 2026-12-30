@@ -1,0 +1,9 @@
+/* Offline copy of the whole app. VERSION changes whenever any file changes. */
+const VERSION = 'action-workbench-275918294a64', FILES = ["./", "app.js", "engine.js", "fonts/KaTeX_AMS-Regular.woff2", "fonts/KaTeX_Caligraphic-Bold.woff2", "fonts/KaTeX_Caligraphic-Regular.woff2", "fonts/KaTeX_Fraktur-Bold.woff2", "fonts/KaTeX_Fraktur-Regular.woff2", "fonts/KaTeX_Main-Bold.woff2", "fonts/KaTeX_Main-BoldItalic.woff2", "fonts/KaTeX_Main-Italic.woff2", "fonts/KaTeX_Main-Regular.woff2", "fonts/KaTeX_Math-BoldItalic.woff2", "fonts/KaTeX_Math-Italic.woff2", "fonts/KaTeX_SansSerif-Bold.woff2", "fonts/KaTeX_SansSerif-Italic.woff2", "fonts/KaTeX_SansSerif-Regular.woff2", "fonts/KaTeX_Script-Regular.woff2", "fonts/KaTeX_Size1-Regular.woff2", "fonts/KaTeX_Size2-Regular.woff2", "fonts/KaTeX_Size3-Regular.woff2", "fonts/KaTeX_Size4-Regular.woff2", "fonts/KaTeX_Typewriter-Regular.woff2", "fonts/plex-400.woff2", "fonts/plex-500.woff2", "fonts/plex-600.woff2", "icon-192.png", "icon-512.png", "icon.svg", "katex.min.css", "katex.min.js", "licenses.txt", "manifest.webmanifest", "pwa.js", "text.css"];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('action-workbench-') && x !== VERSION).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('message', (e) => { if (e.data === 'update') self.skipWaiting(); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(VERSION).then((c) => c.match(e.request, { ignoreSearch: true }).then((r) => r || (e.request.mode === 'navigate' ? c.match('./') : null) || fetch(e.request))));
+});

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Action workbench</title>
+<meta name="description" content="Type an action in LaTeX and get its equations of motion. Works without internet.">
+<meta name="theme-color" content="#14202b">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="katex.min.css">
+<link rel="stylesheet" href="text.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f4,#10181f);--card:light-dark(#fff,#18232c);--ink:light-dark(#14202b,#e8eef2);--mute:light-dark(#43545f,#a9bac6);--line:light-dark(#c2ced6,#33454f);--field:light-dark(#8a9aa5,#5d7280);--blue:light-dark(#1d4fb8,#8fb2ff);--fill:light-dark(#1d4fb8,#2c5fd0);--soft:light-dark(#e3ebfa,#1d2f4d);--warn:light-dark(#fdf0e4,#3b2614);--wink:light-dark(#6e3208,#ffc794);--good:light-dark(#e0f0e9,#163529);--gink:light-dark(#1f4f3d,#a5dcc3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:20px;font-weight:600}h2{font-size:22px;font-weight:600;line-height:1.2}h3{font-size:16px;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--field);border-radius:6px;background:var(--card);cursor:pointer}
+button:hover{border-color:var(--blue)}button[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{min-height:44px;padding:0 10px;border:1px solid var(--field);border-radius:6px;background:var(--card)}
+.x{overflow-x:auto;overflow-y:hidden;padding:4px 0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:14px;color:var(--mute)}.katex-display{margin:0;text-align:left}.katex-display>.katex{text-align:left;white-space:nowrap}
+.tag{font-size:13px;border-radius:4px;padding:3px 9px;white-space:nowrap;background:var(--soft)}.card{background:var(--card);border-radius:10px;padding:18px 20px}.note{border-radius:8px;padding:12px 16px;background:var(--soft)}.warn{background:var(--warn);color:var(--wink)}.good{background:var(--good);color:var(--gink)}
+.seg{display:flex;border:1px solid var(--fill);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>#pw{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px max(16px,3vw);background:var(--good);color:var(--gink)}
+#pw[hidden],#in[hidden]{display:none}</style>
+</head>
+<body>
+<style>
+header{background:#14202b;color:#fff;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+header h1{flex:1 1 180px}header .row{gap:10px}header span{color:#c3d0da;font-size:14px}
+header .seg{border-color:#6d8294}header button{background:transparent;color:#fff;font-weight:600;min-width:44px}header button[aria-pressed=true]{background:#fff;color:#14202b}
+main{display:grid;gap:22px;max-width:1500px;margin:0 auto;padding:22px max(16px,3vw) 48px}
+main>section{display:flex;flex-direction:column;gap:14px;align-content:start}
+@media(max-width:1039px){main>section{display:contents}main>section>*{order:3}#o1,#tp,.ed,#pal,#msg,#bg{order:1}#o2,#res{order:2}}
+@media(min-width:1040px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.ed{background:var(--card);border:2px solid var(--fill);border-radius:10px;overflow:hidden}.ed label{display:block;padding:10px 16px 0;font-size:14px;color:var(--mute)}
+.ed textarea{display:block;width:100%;border:0;background:transparent;padding:6px 16px 12px;font:16px/1.5 ui-monospace,Consolas,monospace;resize:vertical;outline-offset:-3px}
+#pv{border-top:1px solid var(--line);padding:16px;min-height:66px;font-size:18px}
+.tp button{border-radius:22px;border-color:var(--blue);color:var(--blue);font-weight:500}.pal button{min-width:46px;padding:0 10px}
+.sy{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}.sy:first-child{border-top:0}.sy .small{grid-column:2/-1}.sy select{grid-column:2/-1;justify-self:start;margin-top:6px}
+.df{display:flex;gap:8px;align-items:center}.df input{flex:1;min-height:44px;padding:0 12px;border:1px solid var(--field);border-radius:6px;background:var(--card);font:16px ui-monospace,Consolas,monospace}
+.eq{padding:14px 0;border-top:1px solid var(--line)}.eq:first-child{border-top:0}.eq .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.eq .m,.lg{font-size:17px;padding:8px 0;line-height:3}.lnk{border:0;background:none;color:var(--blue);padding:0;grid-column:2/-1;justify-self:start;font-size:14px}details summary{cursor:pointer;padding:8px 0;color:var(--blue);font-weight:500}details .m{font-size:15px}
+#bg .seg{flex-wrap:wrap}
+#met{line-height:3}
+[hidden]{display:none!important}.busy{opacity:.45}
+</style>
+<header>
+<h1>Action workbench</h1>
+<div class="row"><span id="l1">Signature</span><div class="seg" role="group" aria-labelledby="l1"><button id="sp">−+++</button><button id="sm">+−−−</button></div></div>
+<div class="row"><span id="l2">Ricci sign</span><div class="seg" role="group" aria-labelledby="l2"><button id="cp" aria-label="Ricci sign plus">+</button><button id="cm" aria-label="Ricci sign minus">−</button></div></div>
+<button id="in" hidden>Install app</button>
+</header>
+<div id="pw" role="status" hidden></div>
+<main>
+<section aria-label="Your theory">
+<h2 id="o1">Write your action in LaTeX</h2>
+<div class="row tp" id="tp" role="group" aria-label="Start from a template"></div>
+<div class="ed"><label for="src">The part after ∫d⁴x, including √−g</label><textarea id="src" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">\tfrac12 M^2\sqrt{-g}\,R+(-g)^{\alpha}\,X-\sqrt{-g}\,V(\phi)</textarea><div id="pv" class="x" aria-live="off"></div></div>
+<div class="row pal" id="pal" role="group" aria-label="Insert a symbol"></div>
+<div id="msg" role="status"></div>
+<div class="card" id="bg"><h3>Background</h3><div class="row" style="margin-top:10px"><div class="seg" role="group" aria-label="Background"><button id="bf">Flat FLRW</button><button id="bb">Bianchi I</button><button id="bs">Static spherical</button><button id="bc">Catalogue</button></div></div><div id="cat" hidden><div class="row" style="margin-top:12px"><label for="ct" class="small">Spacetime</label><select id="ct" style="max-width:100%"></select></div></div><div id="met" class="x" style="margin-top:10px"></div><p class="small" id="mtx"></p><div id="dep" hidden></div></div>
+<div class="card" id="meaning"><h3>What the symbols mean</h3><div id="syms" style="margin-top:6px"></div></div>
+<div class="card"><h3>Your own tensors</h3><p class="small" style="margin:4px 0 10px">Build one from other tensors, then use its symbol in the action.</p><div id="defs" style="display:grid;gap:10px"></div><button id="ad" style="margin-top:10px">Add a tensor</button></div>
+</section>
+<section aria-label="Results">
+<div class="row" id="o2" style="justify-content:space-between"><h2 id="rh">Equations of motion</h2><span class="small" id="st">Loading the calculator</span></div>
+<div id="res" style="display:grid;gap:14px"></div>
+</section>
+</main>
+<script src="katex.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
